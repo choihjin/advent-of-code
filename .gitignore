@@ -1,0 +1,9 @@
+# AoC 퍼즐 입력과 문제 원문(예제 포함)은 재배포하지 않는다.
+# https://adventofcode.com/about
+input*.txt
+example*.txt
+
+.env
+__pycache__/
+.venv/
+.DS_Store

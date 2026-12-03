@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Advent of Code 도우미
+#   ./aoc new <year> <day>                       day 폴더 생성 (part1.py, part2.py, README.md) + 개인 입력 다운로드
+#   ./aoc run <year> <day> [part] [example|파일]  실행 (part 생략: 1·2 모두, 입력 생략: input.txt)
+#   PYTHON=python3.14 ./aoc run ...              인터프리터 변경 (기본: python3)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON="${PYTHON:-python3}"
+
+die() { echo "error: $*" >&2; exit 1; }
+usage() { sed -n '2,5p' "$0" | sed 's/^# //' >&2; exit 1; }
+
+parse_args() {
+  [[ ${1:-} =~ ^[0-9]{4}$ ]] || die "연도는 4자리 숫자여야 합니다: '${1:-}'"
+  [[ ${2:-} =~ ^[0-9]+$ ]] && (( 10#$2 >= 1 && 10#$2 <= 25 )) || die "day는 1~25 사이 숫자여야 합니다: '${2:-}'"
+  YEAR=$1
+  DAY=$((10#$2))
+  DIR=$(printf '%s/%d/day%02d' "$ROOT" "$YEAR" "$DAY")
+}
+
+# 퍼즐은 12월 <day>일 00:00 EST(= 05:00 UTC)에 열린다.
+unlock_epoch() {
+  local ts
+  ts=$(printf '%d-12-%02d 05:00:00' "$1" "$2")
+  date -u -j -f '%Y-%m-%d %H:%M:%S' "$ts" +%s 2>/dev/null || date -u -d "$ts" +%s
+}
+
+fetch_input() {
+  local out=$DIR/input.txt
+  if [[ -s $out ]]; then
+    echo "입력 있음: ${out#"$ROOT"/}"
+    return
+  fi
+  if [[ -f $ROOT/.env ]]; then
+    set -a; source "$ROOT/.env"; set +a
+  fi
+  if [[ -z ${AOC_SESSION:-} || -z ${AOC_USER_AGENT:-} ]]; then
+    echo "입력 다운로드 건너뜀: .env에 AOC_SESSION, AOC_USER_AGENT를 설정하세요 (.env.example 참고)" >&2
+    return
+  fi
+  local unlock now
+  unlock=$(unlock_epoch "$YEAR" "$DAY")
+  now=$(date +%s)
+  if (( now < unlock )); then
+    echo "아직 열리지 않았습니다: $(( (unlock - now + 59) / 60 ))분 남음" >&2
+    return
+  fi
+  local tmp
+  tmp=$(mktemp)
+  # 세션 쿠키가 프로세스 목록(ps)에 보이지 않도록 헤더를 stdin으로 넘긴다.
+  if curl -sS --fail -A "$AOC_USER_AGENT" -H @- -o "$tmp" \
+      "https://adventofcode.com/$YEAR/day/$DAY/input" <<< "Cookie: session=$AOC_SESSION"; then
+    mv "$tmp" "$out"
+    echo "입력 저장: ${out#"$ROOT"/} ($(wc -l < "$out" | tr -d ' ')줄)"
+  else
+    rm -f "$tmp"
+    echo "입력 다운로드 실패: 세션 쿠키가 만료됐는지 확인하세요" >&2
+  fi
+}
+
+# 템플릿을 복사하며 {{YEAR}}, {{DAY}}, {{PART}}를 채운다. 이미 있는 파일은 건드리지 않는다.
+render() {
+  local src=$1 dst=$2 part=${3:-}
+  if [[ -e $dst ]]; then
+    echo "이미 있음: ${dst#"$ROOT"/}"
+  else
+    sed -e "s/{{YEAR}}/$YEAR/g" -e "s/{{DAY}}/$DAY/g" -e "s/{{PART}}/$part/g" "$src" > "$dst"
+    echo "생성: ${dst#"$ROOT"/}"
+  fi
+}
+
+cmd_new() {
+  parse_args "$@"
+  mkdir -p "$DIR"
+  render "$ROOT/template/part.py" "$DIR/part1.py" 1
+  render "$ROOT/template/part.py" "$DIR/part2.py" 2
+  render "$ROOT/template/README.md" "$DIR/README.md"
+  [[ -e $DIR/example.txt ]] || : > "$DIR/example.txt"
+  fetch_input
+  echo "문제: https://adventofcode.com/$YEAR/day/$DAY"
+}
+
+cmd_run() {
+  parse_args "$@"
+  shift 2
+  local parts=(1 2)
+  if [[ ${1:-} == [12] ]]; then
+    parts=("$1")
+    shift
+  fi
+
+  # input/example 같은 이름은 day 폴더의 <이름>.txt로, 그 외에는 파일 경로로 본다.
+  local which=${1:-input} input
+  input=$DIR/$which.txt
+  [[ -f $input || ! -f $which ]] || input=$which
+  [[ -s $input ]] || die "입력 파일이 없거나 비어 있습니다: ${input#"$ROOT"/}"
+
+  local part src
+  for part in "${parts[@]}"; do
+    src=$DIR/part$part.py
+    [[ -f $src ]] || die "${src#"$ROOT"/} 없음 (먼저 ./aoc new $YEAR $DAY)"
+    printf 'Part %d: ' "$part"
+    "$PYTHON" "$src" < "$input"
+  done
+}
+
+case ${1:-} in
+  new) shift; cmd_new "$@" ;;
+  run) shift; cmd_run "$@" ;;
+  *) usage ;;
+esac
