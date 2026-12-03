@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Advent of Code 도우미
-#   ./aoc new <year> <day>                       day 폴더 생성 (part1.py, part2.py, README.md) + 개인 입력 다운로드
+#   ./aoc new <year> <day>                       day 폴더 생성 (part1.py, part2.py, README.md) + 문제·입력 가져오기
+#   ./aoc fetch <year> <day>                     문제·입력 다시 가져오기 (Part 1을 맞힌 뒤 Part 2 본문 받을 때)
 #   ./aoc run <year> <day> [part] [example|파일]  실행 (part 생략: 1·2 모두, 입력 생략: input.txt)
 #   PYTHON=python3.14 ./aoc run ...              인터프리터 변경 (기본: python3)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON="${PYTHON:-python3}"
+DEFAULT_USER_AGENT="github.com/choihjin/advent-of-code"
 
 die() { echo "error: $*" >&2; exit 1; }
-usage() { sed -n '2,5p' "$0" | sed 's/^# //' >&2; exit 1; }
+usage() { sed -n '2,6p' "$0" | sed 's/^# //' >&2; exit 1; }
 
 parse_args() {
   [[ ${1:-} =~ ^[0-9]{4}$ ]] || die "연도는 4자리 숫자여야 합니다: '${1:-}'"
@@ -19,6 +21,14 @@ parse_args() {
   DIR=$(printf '%s/%d/day%02d' "$ROOT" "$YEAR" "$DAY")
 }
 
+load_env() {
+  if [[ -f $ROOT/.env ]]; then
+    set -a; source "$ROOT/.env"; set +a
+  fi
+  AOC_SESSION=${AOC_SESSION:-}
+  AOC_USER_AGENT=${AOC_USER_AGENT:-$DEFAULT_USER_AGENT}
+}
+
 # 퍼즐은 12월 <day>일 00:00 EST(= 05:00 UTC)에 열린다.
 unlock_epoch() {
   local ts
@@ -26,37 +36,75 @@ unlock_epoch() {
   date -u -j -f '%Y-%m-%d %H:%M:%S' "$ts" +%s 2>/dev/null || date -u -d "$ts" +%s
 }
 
-fetch_input() {
-  local out=$DIR/input.txt
-  if [[ -s $out ]]; then
-    echo "입력 있음: ${out#"$ROOT"/}"
-    return
-  fi
-  if [[ -f $ROOT/.env ]]; then
-    set -a; source "$ROOT/.env"; set +a
-  fi
-  if [[ -z ${AOC_SESSION:-} || -z ${AOC_USER_AGENT:-} ]]; then
-    echo "입력 다운로드 건너뜀: .env에 AOC_SESSION, AOC_USER_AGENT를 설정하세요 (.env.example 참고)" >&2
-    return
-  fi
+check_unlocked() {
   local unlock now
   unlock=$(unlock_epoch "$YEAR" "$DAY")
   now=$(date +%s)
   if (( now < unlock )); then
     echo "아직 열리지 않았습니다: $(( (unlock - now + 59) / 60 ))분 남음" >&2
+    return 1
+  fi
+}
+
+# aoc_get <경로> <저장 파일>: 세션 쿠키가 있으면 로그인 상태로 요청한다.
+aoc_get() {
+  local args=(-sS --fail -A "$AOC_USER_AGENT" -o "$2" "https://adventofcode.com/$1")
+  if [[ -n $AOC_SESSION ]]; then
+    # 세션 쿠키가 프로세스 목록(ps)에 보이지 않도록 헤더를 stdin으로 넘긴다.
+    curl "${args[@]}" -H @- <<< "Cookie: session=$AOC_SESSION"
+  else
+    curl "${args[@]}"
+  fi
+}
+
+fetch_input() {
+  local out=$DIR/input.txt tmp
+  if [[ -s $out ]]; then
+    echo "입력 있음: ${out#"$ROOT"/}"
     return
   fi
-  local tmp
+  if [[ -z $AOC_SESSION ]]; then
+    echo "입력 건너뜀: 개인 입력은 로그인이 필요합니다. .env에 AOC_SESSION을 설정하세요 (.env.example 참고)" >&2
+    return
+  fi
   tmp=$(mktemp)
-  # 세션 쿠키가 프로세스 목록(ps)에 보이지 않도록 헤더를 stdin으로 넘긴다.
-  if curl -sS --fail -A "$AOC_USER_AGENT" -H @- -o "$tmp" \
-      "https://adventofcode.com/$YEAR/day/$DAY/input" <<< "Cookie: session=$AOC_SESSION"; then
+  if aoc_get "$YEAR/day/$DAY/input" "$tmp"; then
     mv "$tmp" "$out"
     echo "입력 저장: ${out#"$ROOT"/} ($(wc -l < "$out" | tr -d ' ')줄)"
   else
     rm -f "$tmp"
     echo "입력 다운로드 실패: 세션 쿠키가 만료됐는지 확인하세요" >&2
   fi
+}
+
+fetch_puzzle() {
+  local out=$DIR/puzzle.md tmp note
+  tmp=$(mktemp)
+  if aoc_get "$YEAR/day/$DAY" "$tmp" \
+      && "$PYTHON" -I "$ROOT/tools/puzzle_md.py" "$YEAR" "$DAY" < "$tmp" > "$tmp.md"; then
+    mv "$tmp.md" "$out"
+    if grep -q '^## Part Two' "$out"; then
+      note="Part 1, 2"
+    elif [[ -z $AOC_SESSION ]]; then
+      note="Part 1만. Part 2는 로그인 후 Part 1을 맞혀야 보입니다"
+    else
+      note="Part 1만. Part 1을 맞힌 뒤 ./aoc fetch $YEAR $DAY 로 Part 2를 받으세요"
+    fi
+    echo "문제 저장: ${out#"$ROOT"/} ($note)"
+  elif [[ -n $AOC_SESSION ]]; then
+    echo "문제 가져오기 실패: 세션 쿠키가 만료됐는지 확인하세요" >&2
+  else
+    echo "문제 가져오기 실패" >&2
+  fi
+  rm -f "$tmp" "$tmp.md"
+}
+
+fetch_all() {
+  load_env
+  check_unlocked || return 0
+  mkdir -p "$DIR"
+  fetch_puzzle
+  fetch_input
 }
 
 # 템플릿을 복사하며 {{YEAR}}, {{DAY}}, {{PART}}를 채운다. 이미 있는 파일은 건드리지 않는다.
@@ -77,8 +125,13 @@ cmd_new() {
   render "$ROOT/template/part.py" "$DIR/part2.py" 2
   render "$ROOT/template/README.md" "$DIR/README.md"
   [[ -e $DIR/example.txt ]] || : > "$DIR/example.txt"
-  fetch_input
+  fetch_all
   echo "문제: https://adventofcode.com/$YEAR/day/$DAY"
+}
+
+cmd_fetch() {
+  parse_args "$@"
+  fetch_all
 }
 
 cmd_run() {
@@ -107,6 +160,7 @@ cmd_run() {
 
 case ${1:-} in
   new) shift; cmd_new "$@" ;;
+  fetch) shift; cmd_fetch "$@" ;;
   run) shift; cmd_run "$@" ;;
   *) usage ;;
 esac

@@ -2,8 +2,10 @@
 # https://adventofcode.com/about
 input*.txt
 example*.txt
+puzzle*.md
 
 .env
 __pycache__/
 .venv/
 .DS_Store
+.ruff_cache/
