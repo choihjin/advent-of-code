@@ -8,7 +8,7 @@
 |----:|------|:------:|:------:|------|
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐ | ⭐ | [day01](2026/day01/) |
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐ | ⭐ | [day02](2026/day02/) |
-| 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐ | | [day03](2026/day03/) |
+| 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐ | ⭐ | [day03](2026/day03/) |
 
 ## 실행 방법
 
