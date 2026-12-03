@@ -6,7 +6,7 @@
 
 | Day | 문제 | Part 1 | Part 2 | 풀이 |
 |----:|------|:------:|:------:|------|
-| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐ | | [day01](2026/day01/) |
+| 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐ | ⭐ | [day01](2026/day01/) |
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | | | |
 
 ## 실행 방법
