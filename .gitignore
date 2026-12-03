@@ -9,3 +9,6 @@ __pycache__/
 .venv/
 .DS_Store
 .ruff_cache/
+
+# 개인 학습 노트
+notes/
