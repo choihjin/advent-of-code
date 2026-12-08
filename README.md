@@ -10,7 +10,7 @@
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐ | ⭐ | [day02](2026/day02/) |
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐ | ⭐ | [day03](2026/day03/) |
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐ | ⭐ | [day04](2026/day04/) |
-| 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐ | | [day05](2026/day05/) |
+| 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐ | ⭐ | [day05](2026/day05/) |
 
 ## 실행 방법
 
