@@ -11,6 +11,7 @@
 | 3 | [Foggy Forest](https://adventofcode.com/2026/day/3) | ⭐ | ⭐ | [day03](2026/day03/) |
 | 4 | [Perilous Pier](https://adventofcode.com/2026/day/4) | ⭐ | ⭐ | [day04](2026/day04/) |
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐ | ⭐ | [day05](2026/day05/) |
+| 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐ | | [day06](2026/day06/) |
 
 ## 실행 방법
 
