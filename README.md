@@ -13,6 +13,7 @@ My [Advent of Code](https://adventofcode.com/) solutions, organized by year.
 | 5 | [Rhythmic Factory](https://adventofcode.com/2026/day/5) | ⭐ | ⭐ | [day05](2026/day05/) |
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐ | ⭐ | [day06](2026/day06/) |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐ | ⭐ | [day07](2026/day07/) |
+| 8 | [Word Pass](https://adventofcode.com/2026/day/8) | ⭐ | | [day08](2026/day08/) |
 
 ## Usage
 
