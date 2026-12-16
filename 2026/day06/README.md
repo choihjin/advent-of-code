@@ -1,30 +1,30 @@
 # 2026 Day 6
 
-문제: https://adventofcode.com/2026/day/6
+Problem: https://adventofcode.com/2026/day/6
 
-<!-- 문제 원문과 퍼즐 입력은 옮겨 적지 않는다 (https://adventofcode.com/about) -->
+<!-- Do not copy the puzzle text or input here (https://adventofcode.com/about) -->
 
 ## Part 1
 
-- 접근: 바깥 테두리부터 한 겹씩 벗겼다. 안쪽 전구는 이웃이 4개, 테두리와 꼭짓점은 4개보다 적다. 이웃이 4개 미만인 전구를 모아 한꺼번에 지우면 바로 안쪽 겹의 이웃 수가 줄어 새 테두리가 된다. 하나만 남을 때까지 반복하면 그 전구가 한가운데다.
-- 복잡도: O(n³) (n = 한 변의 전구 수). 겹이 n/2개이고, 겹마다 남은 전구를 전부 훑는다. 입력은 n = 41이라 실행 약 0.02초.
+- Approach: peel off the outer layer again and again. An inner light has 4 neighbors, while edge and corner lights have fewer. Collecting every light with fewer than 4 neighbors and deleting them together lowers the neighbor counts of the next layer, which becomes the new edge. Repeat until one light is left; that is the center.
+- Complexity: O(n³) (n = lights per side). There are n/2 layers, and each one scans all the remaining lights. The input has n = 41 and runs in about 0.02 s.
 
 ## Part 2
 
-- 접근: 격자를 펼친 다음, 주어진 좌표에 맞는 방향을 찾았다.
-  1. 펼치기: 이웃이 2개인 꼭짓점에서 시작해 이웃이 4개 미만인 전구만 따라가면 첫 줄이 된다. 윗줄을 모두 쓴 상태라면 윗줄 전구마다 안 쓴 이웃이 하나만 남고, 그게 바로 아래 칸이다. 이렇게 한 줄씩 내려가며 `grid`를 채웠다.
-  2. 방향 찾기: `grid`는 돌아가거나 뒤집혀 있을 수 있다. 1번 전구가 제자리에 오도록 밀었을 때 2번, 3번도 맞는지 `fits`로 확인하면서 90도씩 4번, 뒤집어서 다시 4번, 모두 8가지를 시도했다. 맞는 방향에서 2026번의 자리를 같은 만큼 밀어 답을 구했다.
-- 복잡도: O(V) (V = 전구 수 = n²). 줄을 채울 때 전구를 한 번씩 보고, 방향은 8가지뿐이다. 입력은 V = 1,681이라 실행 약 0.02초.
+- Approach: lay the grid out, then find the orientation that matches the given coordinates.
+  1. Lay out: start from a corner, which has 2 neighbors, and follow only lights with fewer than 4 neighbors to get the first row. Once the row above is fully used, each of its lights has exactly one unused neighbor, and that is the cell right below. Fill `grid` this way, one row at a time.
+  2. Orient: `grid` may be rotated or flipped. Shift it so that light 1 is in place and check with `fits` that 2 and 3 match too. Try 4 rotations of 90 degrees, flip, and try 4 more, 8 in total. In the matching orientation, shift light 2026 by the same amount to get the answer.
+- Complexity: O(V) (V = lights = n²). Each light is visited once while filling the rows, and there are only 8 orientations. The input has V = 1,681 and runs in about 0.02 s.
 
-## 배운 점
+## What I learned
 
-- Part 1은 지워도 되지만 Part 2는 안 된다. 지우면 이웃 수가 바뀌어 테두리가 꼭짓점처럼 보이고, 윗줄에서 아래 칸을 찾을 연결도 없어진다. `graph`는 그대로 두고 쓴 전구를 set `used`에 따로 적었다.
-- `len(node)`는 ID 문자열의 글자 수다. 이웃 수는 `len(graph[node])`. 에러 없이 조용히 틀린다.
-- `for` 변수는 반복이 끝나도 남는다. 실수로 `for node in ...`를 지웠더니 앞 반복에서 쓰던 `node`가 그대로 쓰여, `NameError`가 아니라 엉뚱한 `ValueError`가 났다. C++이었다면 컴파일 에러다.
-- Python에는 `do-while`이 없다. 먼저 한 번 실행하고 끝낼지 정하려면 `while True:` 안에서 `break`한다.
-- `zip(*grid)`는 세로줄을 하나씩 꺼낸다. 세로줄을 거꾸로(`[::-1]`) 읽으면 시계 방향 90도 회전, 가로줄을 거꾸로 읽으면 좌우 뒤집기다.
-- `(below,) = graph[node] - used`: set끼리 빼고, 원소가 정확히 하나일 때만 꺼낸다. 하나가 아니면 `ValueError`가 나서 "안 쓴 이웃은 하나"라는 가정까지 확인해 준다.
-- `enumerate(row)`는 번호와 값을 같이 준다. `range(len(row))`로 돌 필요가 없다.
-- `return`을 만나지 못한 함수는 `None`을 돌려준다. `x, y = find(...)`에서 `cannot unpack non-iterable NoneType`이 나오면 못 찾았다는 뜻이다.
-- `raise ValueError("...")`는 C++의 `throw`다. 못 찾았을 때 `return 0`으로 두면 답처럼 보이므로 에러를 낸다.
-- set의 문자열 순서는 실행할 때마다 달라질 수 있다. 그래서 `grid`의 방향도 실행마다 달랐지만, 8가지를 모두 시도하므로 답은 같다.
+- Deleting lights is fine in Part 1 but not in Part 2. It changes the neighbor counts, so edges look like corners, and it removes the links needed to find the cell below. Keep `graph` unchanged and record used lights in a separate set, `used`.
+- `len(node)` is the number of characters in the ID string. The neighbor count is `len(graph[node])`. The mistake gives no error, just a wrong result.
+- A `for` variable survives after the loop. I deleted `for node in ...` by mistake, and the `node` from an earlier loop was used, giving a confusing `ValueError` instead of a `NameError`. In C++ this would be a compile error.
+- Python has no `do-while`. To run once before deciding whether to stop, `break` inside `while True:`.
+- `zip(*grid)` yields the columns one by one. Reading each column backwards (`[::-1]`) rotates 90 degrees clockwise; reading each row backwards flips left to right.
+- `(below,) = graph[node] - used`: subtract one set from another and unpack only if exactly one element is left. Otherwise it raises `ValueError`, so it also checks the assumption that there is one unused neighbor.
+- `enumerate(row)` gives the index and the value together. No need to loop over `range(len(row))`.
+- A function that never reaches `return` returns `None`. `cannot unpack non-iterable NoneType` from `x, y = find(...)` means nothing was found.
+- `raise ValueError("...")` is the C++ `throw`. Returning 0 with `return 0` when nothing is found would look like an answer, so raise an error instead.
+- The order of strings in a set can differ between runs. The orientation of `grid` differed too, but the answer is the same because all 8 are tried.

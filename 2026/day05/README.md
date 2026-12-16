@@ -1,28 +1,28 @@
 # 2026 Day 5
 
-문제: https://adventofcode.com/2026/day/5
+Problem: https://adventofcode.com/2026/day/5
 
-<!-- 문제 원문과 퍼즐 입력은 옮겨 적지 않는다 (https://adventofcode.com/about) -->
+<!-- Do not copy the puzzle text or input here (https://adventofcode.com/about) -->
 
 ## Part 1
 
-- 접근: 브루트포스. `product(buttons, repeat=i)`로 0~3번 누르는 버튼 순서를 모두 만들고(버튼 9개면 1 + 9 + 81 + 729 = 820가지), `compute`가 `"0"`에서 시작해 차례로 누른 결과를 set에 모아 `sum`했다. 화면 값은 문자열로 들고 다니고, 숫자 계산이 필요한 버튼(`*`, `/`, `oct`)에서만 `int`로 바꿨다. `[A]`는 `str(int(res + op))`로 붙이면 화면이 `"0"`일 때 `"09"`가 `9`가 되어 0 규칙을 따로 처리하지 않아도 된다.
-- 복잡도: O(b³) (b = 버튼 수). 실행 0.1초 미만.
+- Approach: brute force. `product(buttons, repeat=i)` generates every sequence of 0 to 3 button presses (with 9 buttons, 1 + 9 + 81 + 729 = 820 sequences). `compute` starts from `"0"` and presses them in order, and the results go into a set that is summed with `sum`. The display stays a string and becomes an `int` only for the buttons that need arithmetic (`*`, `/`, `oct`). Appending a digit button `[A]` with `str(int(res + op))` turns `"09"` into `9` when the display is `"0"`, so the 0 rule needs no special case.
+- Complexity: O(b³) (b = buttons). Runs in under 0.1 s.
 
 ## Part 2
 
-- 접근: 누르는 횟수에 제한이 없지만, 화면이 최대 4자리라 값은 0~9999 중 하나다. 어떻게 왔든 화면 값이 같으면 그다음에 일어날 일도 같다. 그래서 값을 정점, 버튼을 간선으로 보고 `0`에서 BFS를 돌렸다. `compute(cur, op)`는 현재 값에서 버튼 하나만 누르고, 결과가 4자리를 넘으면 `cur`를 그대로 돌려준다(버튼이 아무 일도 안 함). 이미 방문한 값이라 큐에 다시 들어가지 않는다. 방문한 값을 set `seen`에 모아 `sum(seen)`.
-- 복잡도: O(V × b) (V ≤ 10,000). `compute` 호출은 많아야 9만 번이고, 실행은 약 0.06초.
+- Approach: there is no limit on the number of presses, but the display holds at most 4 digits, so the value is always one of 0 to 9999. However it was reached, the same display value leads to the same future. So treat values as vertices and buttons as edges, and run BFS from `0`. `compute(cur, op)` presses a single button on the current value and returns `cur` unchanged if the result is longer than 4 digits (the button does nothing). That value is already visited, so it does not enter the queue again. The visited values are collected in the set `seen`, and the answer is `sum(seen)`.
+- Complexity: O(V × b) (V ≤ 10,000). At most 90,000 calls to `compute`, about 0.06 s.
 
-## 배운 점
+## What I learned
 
-- `itertools.combinations`는 서로 다른 원소를 순서 없이 고른다. 같은 버튼을 여러 번, 순서를 구분해 누르려면 `product(..., repeat=i)`. 예제에서 42가지 대 259가지였다.
-- `/`는 항상 실수 나눗셈이다(`9 / 2 == 4.5`). C++ `int / int`처럼 내림하려면 `//`.
-- Python 문자열은 바꿀 수 없다(immutable). `res[:-1]`만 쓰거나 반복 변수에 대입(`ch = ...`)해도 원래 문자열은 그대로다. `res = res.replace(a, b)`처럼 결과를 다시 넣어야 한다.
-- `"1->9"[1]`은 `'-'`다. `a, b = op.split("->")`로 꺼낸다. `op[1]`은 한 글자만 꺼내므로 여러 자리 수는 `op[1:]`.
-- `oct(9)`는 `'0o11'`이라 `[2:]`로 접두사를 뗀다. `[oct]`는 8진수 글자를 10진수로 다시 읽는 버튼이라 값이 실제로 바뀐다.
-- `res[:-1] or "0"`: 한 자리 문자열을 자르면 빈 문자열(거짓)이라 `"0"`이 된다. Day 2의 `% 6 or 6`과 같은 방식.
-- 상태는 "몇 번 눌렀는지"가 아니라 "화면에 무슨 값이 있는지"다. 상태 수가 유한하면 무한히 누르는 문제도 BFS로 끝난다.
-- `deque.popleft()`는 꺼낸 값을 돌려준다. C++ `front()`와 `pop()`처럼 나눌 필요가 없다.
-- `[0] * n`은 안전하다. 정수는 바꿀 수 없어서 칸에 대입하면 그 칸만 바뀐다. Day 4의 `[set()] * k`는 set이 바뀌는 객체라 칸들이 하나를 공유해서 문제였다.
-- 방문 기록을 set으로 두면 크기를 정할 필요가 없고, 합이 `sum(seen)` 한 줄이 된다.
+- `itertools.combinations` picks distinct elements without order. To press the same button several times with order mattering, use `product(..., repeat=i)`. On the example that was 42 vs 259 sequences.
+- `/` is always float division (`9 / 2 == 4.5`). To round down like C++ `int / int`, use `//`.
+- Python strings are immutable. Writing `res[:-1]` on its own or assigning to the loop variable (`ch = ...`) leaves the original string unchanged. Store the result back, as in `res = res.replace(a, b)`.
+- `"1->9"[1]` is `'-'`. Use `a, b = op.split("->")`. `op[1]` is a single character, so use `op[1:]` for numbers with several digits.
+- `oct(9)` is `'0o11'`, so `[2:]` removes the prefix. The `[oct]` button reads the octal digits back as a decimal number, so the value really changes.
+- `res[:-1] or "0"`: removing the last digit of a one-digit string leaves an empty string (falsy), which becomes `"0"`. Same idea as `% 6 or 6` on Day 2.
+- The state is what the display shows, not how many buttons were pressed. With a finite number of states, BFS finishes even when presses are unlimited.
+- `deque.popleft()` returns the value it removes. No need for separate `front()` and `pop()` calls as in C++.
+- `[0] * n` is safe. Integers are immutable, so assigning to one cell changes only that cell. `[set()] * k` on Day 4 was a problem because a set is mutable and all the cells shared one.
+- Keeping visited values in a set means there is no size to choose, and the total is just `sum(seen)`.

@@ -1,25 +1,25 @@
 # 2026 Day 3
 
-문제: https://adventofcode.com/2026/day/3
+Problem: https://adventofcode.com/2026/day/3
 
-<!-- 문제 원문과 퍼즐 입력은 옮겨 적지 않는다 (https://adventofcode.com/about) -->
+<!-- Do not copy the puzzle text or input here (https://adventofcode.com/about) -->
 
 ## Part 1
 
-- 접근: 단순 구현. 꼭짓점 사이 거리 `d`(1 ~ n-1)와 왼쪽 위 꼭짓점 `(r, c)`를 모두 돌면서 `lines[r][c]`, `lines[r + d][c]`, `lines[r][c + d]`, `lines[r + d][c + d]`가 모두 `"#"`인지 확인했다.
-- 복잡도: O(n³). 141×141 입력에서 후보가 약 92만 개, 실행 0.05초.
+- Approach: straightforward implementation. Loop over every distance between corners `d` (1 to n-1) and every top-left corner `(r, c)`, and check that `lines[r][c]`, `lines[r + d][c]`, `lines[r][c + d]`, and `lines[r + d][c + d]` are all `"#"`.
+- Complexity: O(n³). A 141×141 input has about 920,000 candidates and runs in 0.05 s.
 
 ## Part 2
 
-- 접근: 한 변의 이동량을 `(a, b)`로 두면, 기울어진 정사각형은 한 변이 `d = a + b`인 격자와 나란한 상자에 딱 들어간다. `d`마다 `zip(range(d), range(d, 0, -1))`로 `(a, b)`를 만들고, 상자의 왼쪽 위 `(r, c)`를 기준으로 네 변 위에 하나씩 놓인 꼭짓점 `lines[r][c + a]`(윗변), `lines[r + a][c + d]`(오른쪽 변), `lines[r + d][c + b]`(아랫변), `lines[r + b][c]`(왼쪽 변)를 확인했다. `a = 0`이면 Part 1과 같은 정사각형이다.
-- 복잡도: O(n⁴). 반복이 약 3,300만 번, 실행 1.4초.
+- Approach: if one side moves by `(a, b)`, the tilted square fits exactly inside a grid-aligned box with side `d = a + b`. For each `d`, generate `(a, b)` with `zip(range(d), range(d, 0, -1))`. Relative to the box's top-left `(r, c)`, check the corner on each side: `lines[r][c + a]` (top), `lines[r + a][c + d]` (right), `lines[r + d][c + b]` (bottom), and `lines[r + b][c]` (left). `a = 0` gives the same squares as Part 1.
+- Complexity: O(n⁴). About 33 million iterations, 1.4 s.
 
-## 배운 점
+## What I learned
 
-- 꼭짓점을 따라 돌 때 이동량은 `(a, b)` → `(b, -a)` → `(-a, -b)` → `(-b, a)`처럼 90°씩 돌아간다. 각도 대신 정수 이동량으로 생각하면 꼭짓점이 격자 위에 있는 정사각형을 빠짐없이 셀 수 있다.
-- `a`를 0부터 `d`까지 돌리면 `(0, d)`와 `(d, 0)`이 같은 정사각형이라 두 번 센다. `d - 1`까지만 돌린다.
-- Python의 음수 인덱스는 오류 없이 뒤에서부터 읽는다(`lines[-1]`은 마지막 줄). 꼭짓점을 중심 기준 `±`로 잡았을 때 `IndexError` 없이 조용히 틀린 답이 나왔다.
-- 반복 변수를 "한 변의 칸 수"에서 "꼭짓점 사이 거리"로 바꾸면서 `range(n - d + 1)`을 그대로 둬서 off-by-one으로 `IndexError`가 났다. `range(n - d)`가 맞다.
-- 정의되지 않은 변수는 그 줄을 실행해야 `NameError`가 난다. `ruff check`(F821)가 실행 전에 잡아 준다.
-- `all()`과 제너레이터식은 읽기 좋지만, `and`를 이어 쓴 것보다 약 5배 느렸다(0.29초 대 0.05초).
-- `zip`으로 두 범위를 나란히 돌 수 있다.
+- Going around the corners, the step turns 90° each time: `(a, b)` → `(b, -a)` → `(-a, -b)` → `(-b, a)`. Thinking in integer steps instead of angles counts every square whose corners are on the grid.
+- Running `a` from 0 through `d` counts squares twice, because `(0, d)` and `(d, 0)` are the same square. Stop at `d - 1`.
+- A negative index in Python reads from the end without an error (`lines[-1]` is the last line). When I placed the corners at `±` offsets from the center, I got a wrong answer silently instead of an `IndexError`.
+- I changed the loop variable from "cells per side" to "distance between corners" but left `range(n - d + 1)` as it was, and the off-by-one caused an `IndexError`. `range(n - d)` is correct.
+- An undefined variable raises `NameError` only when that line runs. `ruff check` (F821) catches it before running.
+- `all()` with a generator expression reads well but was about 5 times slower than chained `and` (0.29 s vs 0.05 s).
+- `zip` can walk two ranges side by side.

@@ -1,23 +1,23 @@
 # 2026 Day 2
 
-문제: https://adventofcode.com/2026/day/2
+Problem: https://adventofcode.com/2026/day/2
 
-<!-- 문제 원문과 퍼즐 입력은 옮겨 적지 않는다 (https://adventofcode.com/about) -->
+<!-- Do not copy the puzzle text or input here (https://adventofcode.com/about) -->
 
 ## Part 1
 
-- 접근: 색 `roygbv`를 0~5 번호로 바꾸고(`map(colors.index, lines[0])`), 현재 위치 `cur`에서 다음 색 `nxt`까지의 거리를 `(nxt - cur) % 6 or 6`으로 구했다. 같은 색이면 나머지가 0이라 6으로 바꾼다. 거리를 더한 뒤 `cur = nxt`로 위치를 옮긴다.
-- 복잡도: O(n) (n = 프로그램 길이).
+- Approach: map the colors `roygbv` to the numbers 0 to 5 (`map(colors.index, lines[0])`) and compute the distance from the current position `cur` to the next color `nxt` as `(nxt - cur) % 6 or 6`. The same color gives remainder 0, which becomes 6. After adding the distance, move with `cur = nxt`.
+- Complexity: O(n) (n = program length).
 
 ## Part 2
 
-- 접근: 문제의 규칙 그대로 탐욕법. `Counter(lines[0])`로 색별로 남은 개수를 세고, 매 단계 거리 6부터 1까지 내려가며 `(cur + dist) % 6` 색이 남아 있으면 그 색을 쓴다.
-- 복잡도: O(6n).
+- Approach: greedy, exactly as the puzzle describes. Count how many of each color are left with `Counter(lines[0])`. At each step try distances from 6 down to 1 and use the first color `(cur + dist) % 6` that is still available.
+- Complexity: O(6n).
 
-## 배운 점
+## What I learned
 
-- Python의 `%`는 나누는 수가 양수면 결과가 항상 0 이상이다. 몫을 내림(floor)하기 때문이다. `-1 % 6 == 5`인데 C++에서는 `-1`. 원형으로 도는 거리 계산에 `+ 6` 보정이 필요 없다.
-- `x % 6 or 6`: `or`는 앞의 값이 거짓(0)이면 뒤의 값을 돌려준다. 같은 일을 `(x - 1) % 6 + 1`로도 할 수 있다.
-- 반복문에서 현재 위치(`cur`) 갱신을 빼먹으면 모든 거리를 출발점 기준으로 재게 된다. Part 1 첫 시도의 버그.
-- `Counter(lines)`는 줄 전체를 원소 하나로 센다. 글자를 세려면 문자열을 넘겨야 한다: `Counter(lines[0])`. Part 2 첫 시도의 버그.
-- `enumerate`, 딕셔너리 컴프리헨션, `map`에 메서드(`colors.index`) 넘기기.
+- In Python, `%` with a positive divisor is never negative, because the quotient is rounded down (floor). `-1 % 6 == 5`, while C++ gives `-1`. Distances around a circle don't need a `+ 6` correction.
+- `x % 6 or 6`: `or` returns the second value when the first one is falsy (0). `(x - 1) % 6 + 1` does the same thing.
+- Forgetting to update the current position (`cur`) in the loop measures every distance from the starting point. This was the bug in my first attempt at Part 1.
+- `Counter(lines)` counts each whole line as one element. To count characters, pass the string: `Counter(lines[0])`. This was the bug in my first attempt at Part 2.
+- `enumerate`, dict comprehensions, and passing a method (`colors.index`) to `map`.

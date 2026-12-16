@@ -1,10 +1,10 @@
 # Advent of Code
 
-[Advent of Code](https://adventofcode.com/) 풀이를 연도별로 모아 둔 저장소입니다. 그동안 주로 C++를 써 왔고, Python에 익숙해지려고 여기서는 Python으로만 풉니다.
+My [Advent of Code](https://adventofcode.com/) solutions, organized by year.
 
 ## 2026
 
-| Day | 문제 | Part 1 | Part 2 | 풀이 |
+| Day | Puzzle | Part 1 | Part 2 | Notes |
 |----:|------|:------:|:------:|------|
 | 1 | [Dusty Shed](https://adventofcode.com/2026/day/1) | ⭐ | ⭐ | [day01](2026/day01/) |
 | 2 | [Fulminating Farmland](https://adventofcode.com/2026/day/2) | ⭐ | ⭐ | [day02](2026/day02/) |
@@ -14,40 +14,40 @@
 | 6 | [Obscured Airfield](https://adventofcode.com/2026/day/6) | ⭐ | ⭐ | [day06](2026/day06/) |
 | 7 | [Lava Flows](https://adventofcode.com/2026/day/7) | ⭐ | ⭐ | [day07](2026/day07/) |
 
-## 실행 방법
+## Usage
 
-bash, curl, Python 3.10 이상이 필요합니다.
+Requires bash, curl, and Python 3.10 or later.
 
-처음 한 번은 `.env`를 만들어 AoC 세션 쿠키를 넣습니다. 개인 입력과 Part 2 본문은 로그인해야 받을 수 있어서 쿠키가 필요합니다. 쿠키 값을 찾는 방법은 `.env.example`에 적어 두었습니다.
+The first time, create `.env` and put your AoC session cookie in it. The cookie is needed because your personal input and the Part 2 text are only available when logged in. `.env.example` explains how to find the value.
 
 ```sh
 cp .env.example .env
 ```
 
-그 뒤로는 퍼즐이 열릴 때마다(한국 시간 14:00) 이렇게 씁니다.
+After that, run these whenever a puzzle unlocks (14:00 KST).
 
 ```sh
-./aoc new 2026 3              # 2026/day03/ 생성, 문제는 puzzle.md, 개인 입력은 input.txt로 저장
-./aoc run 2026 3 1 example    # Part 1을 예제로 실행 (예제는 example.txt에 붙여넣기)
-./aoc run 2026 3 1            # Part 1을 개인 입력으로 실행
-./aoc fetch 2026 3            # Part 1을 맞힌 뒤 Part 2 본문을 puzzle.md에 받기
-./aoc run 2026 3              # Part 1, 2 모두 실행
+./aoc new 2026 3              # create 2026/day03/, save the puzzle as puzzle.md and your input as input.txt
+./aoc run 2026 3 1 example    # run Part 1 on the example (paste the example into example.txt)
+./aoc run 2026 3 1            # run Part 1 on your input
+./aoc fetch 2026 3            # after solving Part 1, download the Part 2 text into puzzle.md
+./aoc run 2026 3              # run both Part 1 and Part 2
 ```
 
-Part 2 예제가 Part 1과 다르면 `example2.txt`를 만들고 `./aoc run 2026 3 2 example2`로 돌립니다. 다른 Python으로 실행하려면 명령 앞에 `PYTHON=python3.14`를 붙입니다.
+If Part 2 has a different example from Part 1, create `example2.txt` and run `./aoc run 2026 3 2 example2`. To use another Python, put `PYTHON=python3.14` before the command.
 
-## 폴더 구조
+## Layout
 
 ```
 2026/day01/
-├── part1.py      Part 1 풀이
-├── part2.py      Part 2 풀이
-├── README.md     접근 방법과 복잡도 메모
-├── puzzle.md     문제 본문 (커밋 안 함)
-├── input.txt     개인 퍼즐 입력 (커밋 안 함)
-└── example.txt   문제 예제 (커밋 안 함)
-template/         ./aoc new가 복사하는 파일
-tools/            문제 페이지를 Markdown으로 바꾸는 스크립트
+├── part1.py      Part 1 solution
+├── part2.py      Part 2 solution
+├── README.md     notes on approach and complexity
+├── puzzle.md     puzzle text (not committed)
+├── input.txt     personal puzzle input (not committed)
+└── example.txt   puzzle example (not committed)
+template/         files copied by ./aoc new
+tools/            script that converts the puzzle page to Markdown
 ```
 
-AoC 제작자가 [퍼즐 원문과 입력을 저장소에 올리지 말아 달라고 요청](https://adventofcode.com/about)해서 `puzzle*.md`(번역 포함), `input*.txt`, `example*.txt`는 `.gitignore`로 뺐습니다.
+The creator of AoC [asks people not to publish puzzle text or inputs](https://adventofcode.com/about), so `puzzle*.md` (including translations), `input*.txt`, and `example*.txt` are excluded in `.gitignore`.
